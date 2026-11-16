@@ -11,6 +11,8 @@ using namespace std;
 // @@ !! LIM(keta mod digit)
 
 void joi2012yo_f() {
+  using Fp = FpB;
+
   string A; cin >> A;
   string B; cin >> B;
   ll M; cin >> M;
@@ -20,10 +22,10 @@ void joi2012yo_f() {
   const ll DOWN = 2;
 
   auto f = [&](const string& P) -> Fp {
-    ketaDP<Fp> keta({10, 3});
-    auto tr = [&](ll sidx, ll d, const auto& env) -> ll {
+    ketaDP<Fp, false> keta(array{10, 3});
+    auto tr = [&](ll sidx, ll d, bool eq, bool az, bool i) -> ll {
       auto [x, tp] = keta.dec(sidx);
-      if (env.az()) {
+      if (az) {
         return keta.enc(0, FIRST); 
       }else if (tp == FIRST) {
         if (d > x) return keta.enc(d, UP); 
@@ -38,9 +40,9 @@ void joi2012yo_f() {
       }
     };
     auto acc = [&](ll sidx) -> bool { return true; };
-    keta.set(keta.enc(0, FIRST), 1);
-    keta.run(tr, acc, P);
-    return keta.allac()[0];
+    keta.set(keta.enc(0, FIRST), 0, 1);
+    keta.run(tr, P);
+    return keta.sumacc(acc)[0];
   };
 
   // yet to be written for the answer
@@ -63,7 +65,7 @@ void abc235_f() {
     if (pos[d] >= 0) return sidx | (1LL << pos[d]);
     else return sidx;
   };
-  auto fval = [&](ll i, bool eq, bool az, ll sidx, ll d) -> vector<ll> {
+  auto fcoef = [&](ll i, bool eq, bool az, ll sidx, ll d, ll vidx) -> vector<ll> {
     return {d, 10};
   };
   auto acc = [&](ll sidx) -> bool { return sidx == (1LL << M) - 1; };
