@@ -49,25 +49,29 @@ struct BitVector {
 
 };
 
-template<typename INT=ll>
 struct WaveletMatrix {
   ll N;
   ll ht;
   vector<BitVector> vbv;
   vector<int> mid;
 
-  pair<bool, INT> _h_rest(ll h, INT t) { return {t >> h & 1, t & ((static_cast<INT>(1) << h) - 1)}; }
+  pair<bool, ll> _h_rest(ll h, ll t) { return {t >> h & 1, t & ((1LL << h) - 1)}; }
 
   WaveletMatrix() = default;
-  WaveletMatrix(const auto& vec, ll amax) { _init(vec, amax); }
+  WaveletMatrix(const auto& vec, ll amax = -1) { _init(vec, amax); }
   void _init(const auto& vec, ll amax) {
-    if (amax < 0) amax = vec.empty() ? 1 : *max_element(vec.begin(), vec.end());
+    if (amax < 0) {
+      amax = vec.empty() ? 1 : *max_element(vec.begin(), vec.end());
+      if (not vec.empty() and (ll)*min_element(vec.begin(), vec.end()) < 0) {
+        throw runtime_error("WaveletMatrix:negative element in vector");
+      }
+    }
     N = ssize(vec);
     ht = bit_width((u64)amax);
     vbv = vector(ht, BitVector(N));
     mid = vector<int>(ht);
-    vector tmpA{vec, vector<INT>(N)};
-    vector tmpB(2, vector<INT>(N));
+    vector tmpA{vec, vector<ll>(N)};
+    vector tmpB(2, vector<ll>(N));
     vector<ll> a{N, 0};
     vector<ll> b{0, 0};
     for (ll h = ht - 1; h >= 0; h--) {
@@ -90,11 +94,11 @@ struct WaveletMatrix {
   }
 
   // vec[p]
-  INT access(ll p) {
-    INT ret = 0;
+  ll access(ll p) {
+    ll ret = 0;
     for (ll h = ht - 1; h >= 0; h--) {
       bool x = vbv[h].at(p);
-      if (x == 1) ret |= INT(1) << h;
+      if (x == 1) ret |= 1LL << h;
       if (x == 0) p =          vbv[h].rank(0, p);
       else        p = mid[h] + vbv[h].rank(1, p);
     }
@@ -102,7 +106,10 @@ struct WaveletMatrix {
   }
 
   // #{ i < r : vec[i] == t }
-  ll rank(INT t, ll r) {
+  ll rank(ll t, ll r) {
+    r = min(r, N);
+    if (r <= 0) return 0;
+    if (t < 0) return 0;
     if (bit_width((u64)t) > ht) return 0;
     ll l = 0;
     for (ll h = ht - 1; h >= 0; h--) {
@@ -112,27 +119,44 @@ struct WaveletMatrix {
     return r - l;
   }
 
-  // k-th smallest value in vec[l, r)   (0-indexed)
-  INT kth_smallest(ll k, ll l, ll r) {
+  // #{ i \in [l, r) : vec[i] == t }
+  ll rank(ll t, ll l, ll r) {
+    if (r <= l) return 0;
+    return rank(t, r) - rank(t, l);
+  }
+
+  // k-th smallest value in vec[l, r)   (k is 0-based)
+  ll kth_smallest(ll k, ll l, ll r) {
+    r = min(r, N);
+    l = max(l, 0LL);
     if (k < 0 or k >= r - l) throw runtime_error("k out of range");
-    INT ret = 0;
+    ll ret = 0;
     for (ll h = ht - 1; h >= 0; h--) {
       ll num0 = vbv[h].rank(0, r) - vbv[h].rank(0, l);
       bool x = k >= num0;
       if (x) {
         k -= num0;
-        ret |= INT(1) << h;
+        ret |= 1LL << h;
       }
       tie(l, r) = _next_range(x, l, r, h);
     }
     return ret;
   }
 
-  // k-th largest value in vec[l, r)   (0-indexed)
-  INT kth_largest(ll k, ll l, ll r) { return kth_smallest(r - l - 1 - k, l, r); }
+  // k-th largest value in vec[l, r)   (k is 0-based)
+  ll kth_largest(ll k, ll l, ll r) {
+    r = min(r, N);
+    l = max(l, 0LL);
+    if (k < 0 or k >= r - l) throw runtime_error("k out of range");
+    return kth_smallest(r - l - 1 - k, l, r);
+  }
 
   // #{ i \in [l, r) : vec[i] < hi }
-  ll range_freq(INT hi, ll l, ll r) {
+  ll range_freq(ll hi, ll l, ll r) {
+    r = min(r, N);
+    l = max(l, 0LL);
+    if (r <= l) return 0;
+    if (hi <= 0) return 0;
     if (bit_width((u64)hi) > ht) return r - l;
     ll ret = 0;
     for (ll h = ht - 1; h >= 0; h--) {
@@ -144,7 +168,11 @@ struct WaveletMatrix {
   }
 
   // #{i \in [l, r) : lo <= vec[i] < hi }
-  ll range_freq(INT lo, INT hi, ll l, ll r) { return range_freq(hi, l, r) - range_freq(lo, l, r); }
+  ll range_freq(ll lo, ll hi, ll l, ll r) {
+    if (r <= l) return 0;
+    if (hi <= lo) return 0;
+    return range_freq(hi, l, r) - range_freq(lo, l, r);
+  }
 
 
 };

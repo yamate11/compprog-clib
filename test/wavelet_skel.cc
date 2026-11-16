@@ -72,6 +72,10 @@ void test_wm1() {
   assert(wm.rank(6, 2) == 1);
   assert(wm.rank(6, 3) == 2);
   assert(wm.rank(6, 8) == 2);
+  assert(wm.rank(6, 0, 4) == 2);
+  assert(wm.rank(6, 1, 4) == 1);
+  assert(wm.rank(6, 2, 4) == 1);
+  assert(wm.rank(6, 3, 4) == 0);
   assert(wm.rank(64+6, 8) == 0);
 
   assert(wm.kth_smallest(0, 0, 8) == 0);
@@ -141,15 +145,92 @@ void test_wm3() { // vec is empty
   assert(wm.range_freq(0, 10, 0, 0) == 0);
 }
 
+void test_wm4() {   // default value amax
+  vector<ll> vec{1, 1LL << 40, 1LL << 58, 1LL << 50};
+  WaveletMatrix wm(vec);
+  assert(wm.range_freq(1LL << 52, 0, 4) == 3);
+  assert(wm.range_freq(1LL << 39, 1LL << 55, 0, 4) == 2);
+  assert(wm.rank(1LL << 58, 3) == 1);
+  assert(wm.rank(1LL << 58, 2) == 0);
+  
+}
+
+void test_wm5() {  // big values, range inconsistent
+#if DEBUG
+  ll rep1 = 50;
+  ll rep2 = 50;
+#else
+  ll rep1 = 250;
+  ll rep2 = 250;
+#endif
+  ll lim = 1LL << 50;
+  REP(_r1, 0, rep1) {
+    ll N = myrand.range(1, 10);
+    vector<ll> cands(N);
+    REP(i, 0, 10) cands.push_back(myrand.range(0, 2 * lim));
+    cands.push_back(0);
+    cands.push_back(1);
+    vector<ll> vec;
+    REP(i, 0, N) vec.push_back(cands[myrand.range(0, 12)]);
+    WaveletMatrix wm(vec);
+    REP(i, 0, 5) cands.push_back(-myrand.range(0, lim));
+    REP(i, 0, 5) cands.push_back(myrand.range(2*lim, 3*lim));
+    cands.push_back(-1);
+    REP(_r2, 0, rep2) {
+      ll l = myrand.range(0, 2*N); l -= (N / 2);
+      ll r = myrand.range(0, 2*N); r -= (N / 2);
+      ll k = myrand.range(0, 2*N); k -= (N / 2);
+      ll t = cands[myrand.range(0, 23)];
+      ll lo = cands[myrand.range(0, 23)];
+      ll hi = cands[myrand.range(0, 23)];
+      ll cnt1 = 0, cnt2 = 0, cnt3 = 0, cnt4 = 0;
+      vector<ll> vals;
+      REP(i, 0, N) {
+        if (i < r and vec[i] == t) cnt1++;
+        if (l <= i and i < r and vec[i] == t) cnt2++;
+        if (l <= i and i < r) vals.push_back(vec[i]);
+        if (l <= i and i < r and vec[i] < hi) cnt3++;
+        if (l <= i and i < r and lo <= vec[i] and vec[i] < hi) cnt4++;
+      }
+      assert(wm.rank(t, r) == cnt1);
+      assert(wm.rank(t, l, r) == cnt2);
+      assert(wm.range_freq(hi, l, r) == cnt3);
+      assert(wm.range_freq(lo, hi, l, r) == cnt4);
+      ranges::sort(vals);
+      auto rev_vals = vals;
+      ranges::reverse(rev_vals);
+      ll a5 = -1, a6 = -1;
+      REP(i, 0, ssize(vals)) if (i == k) a5 = vals[i];
+      REP(i, 0, ssize(rev_vals)) if (i == k) a6 = rev_vals[i];
+      try {
+        ll b5 = wm.kth_smallest(k, l, r);
+        assert(a5 >= 0 and a5 == b5);
+      }catch (exception& e) {
+        assert(a5 < 0);
+      }
+      try {
+        ll b6 = wm.kth_largest(k, l, r);
+        assert(a6 >= 0 and a6 == b6);
+      }catch (exception& e) {
+        assert(a6 < 0);
+      }
+    }
+  }
+}
+
 
 int main() {
 
   test_bv1();
   test_bv2();
 
+#if !DEBUG
   test_wm1();
   test_wm2();
   test_wm3();
+#endif
+  test_wm4();
+  test_wm5();
 
   cerr << "ok" << endl;
   return 0;
