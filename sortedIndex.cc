@@ -20,6 +20,8 @@ using namespace std;
     where n is the size of indices and comp is the comparison function.
     See below for an example.
 
+  * std::stable_sort is used by default.  To call std::sort instead, set template parameter STABLE false.
+
   Typical Usage:
 
     vector<string> vec = {"bbb", "ccc", "aaa"};
