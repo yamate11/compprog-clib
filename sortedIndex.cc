@@ -43,36 +43,40 @@ using namespace std;
 // See help of libins command for dependency spec syntax.
 // @@ !! BEGIN() ---- sortedIndex.cc
 
-template<typename INT = long long int>
+template<typename INT = long long int, bool STABLE = true>
 vector<INT> sortedIndexCFAI(long long int n, auto idx_comp) { // Comparison Function Arguments are Indices
   vector<INT> ret(n);
   iota(ret.begin(), ret.end(), (INT)0);
-  sort(ret.begin(), ret.end(), idx_comp);
+  if constexpr (STABLE) {
+    stable_sort(ret.begin(), ret.end(), idx_comp);
+  }else {
+    sort(ret.begin(), ret.end(), idx_comp);
+  }
   return ret;
 }
 
-template<typename INT = long long int, typename Collection, typename Comp = less<typename Collection::value_type>>
+template<typename INT = long long int, bool STABLE = true,
+         typename Collection, typename Comp = less<typename Collection::value_type>>
 vector<INT> sortedIndex(const Collection& vec, Comp comp = Comp()) {
-  return sortedIndexCFAI<INT>(ssize(vec), [&vec, &comp](INT i, INT j) { return comp(vec[i], vec[j]); });
+  return sortedIndexCFAI<INT, STABLE>(ssize(vec), [&vec, &comp](INT i, INT j) { return comp(vec[i], vec[j]); });
 }
 
-template<typename INT = long long int>
+template<typename INT = long long int, bool STABLE = true>
 pair<vector<INT>, vector<INT>> sortedIndex2CFAI(long long int n, auto idx_comp) {
-  auto ord2idx = sortedIndexCFAI<INT>(n, idx_comp);
+  auto ord2idx = sortedIndexCFAI<INT, STABLE>(n, idx_comp);
   vector<INT> idx2ord(n);
   for (int i = 0; i < n; i++) idx2ord[ord2idx[i]] = (INT)i;
   return {move(ord2idx), move(idx2ord)};
 }
 
-template<typename INT = long long int>
+template<typename INT = long long int, bool STABLE = true>
 pair<vector<INT>, vector<INT>> sortedIndex2(const auto& vec, auto comp) {
-  return sortedIndex2CFAI<INT>(ssize(vec), [&vec, &comp](INT i, INT j) { return comp(vec[i], vec[j]); });
+  return sortedIndex2CFAI<INT, STABLE>(ssize(vec), [&vec, &comp](INT i, INT j) { return comp(vec[i], vec[j]); });
 }
 
-template<typename INT = long long int, typename Collection>
+template<typename INT = long long int, bool STABLE = true, typename Collection>
 pair<vector<INT>, vector<INT>> sortedIndex2(const Collection& vec) {
-  return sortedIndex2<INT>(vec, less<typename Collection::value_type>());
+  return sortedIndex2<INT, STABLE>(vec, less<typename Collection::value_type>());
 }
-
 
 // @@ !! END ---- sortedIndex.cc

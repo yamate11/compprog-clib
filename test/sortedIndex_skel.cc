@@ -1,9 +1,15 @@
 #include <bits/stdc++.h>
 #include <cassert>
-typedef long long int ll;
 using namespace std;
+using ll = long long int;
+using u64 = unsigned long long;
+using pll = pair<ll, ll>;
+#define REP(i, a, b) for (ll i = (a); i < (b); i++)
+#define REPrev(i, a, b) for (ll i = (a); i >= (b); i--)
+#define ALL(coll) (coll).begin(), (coll).end()
+#define REPOUT(i, a, b, exp, sep) REP(i, (a), (b)) cout << (exp) << (i + 1 == (b) ? "" : (sep)); cout << "\n"
 
-// @@ !! LIM(sortedIndex)
+// @@ !! LIM(debug random sortedIndex)
 
 using pll = pair<ll, ll>;
 
@@ -95,6 +101,36 @@ int main() {
     assert(inv2 == (vector<int>{1, 0, 5, 4, 3, 2}));
   }
 
+  { // stability
+    // From an experiment, std::sort in gcc does not seem to be stable when the size >= 32.
+    ll _rep = 100;
+    Random myrand;
+    REP(_r, 0, _rep) {
+      ll sz = myrand.range(32, 64);
+      vector<ll> A(sz);
+      REP(i, 0, sz) A[i] = myrand.range(0, 2);
+
+      {
+        auto o2i = sortedIndex(A);
+        REP(o, 0, sz - 1) {
+          assert(A[o2i[o]] <= A[o2i[o + 1]]);
+          if (A[o2i[o]] == A[o2i[o + 1]]) assert(o2i[o] < o2i[o + 1]);
+        }
+      }
+      // the following may fail in very unfortunate cases....
+      // I placed the code here to ensure that sz is big enough.
+      auto f = [&]() -> void {
+        auto o2i = sortedIndex<ll, false>(A);
+        REP(o, 0, sz - 1) {
+          if (A[o2i[o]] == A[o2i[o + 1]] and o2i[o] > o2i[o + 1]) return;
+        }
+        DLOGK(A);
+        DLOGK(o2i);
+        assert(0);
+      };
+      f();
+    }
+  }
 
   cerr << "ok" << endl;
 }
