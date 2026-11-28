@@ -29,6 +29,9 @@ int main() {
     assert(cc.c(-1234567890123) == 0);
     assert(cc.c(9) == 4);
     assert(cc.c(1000) == 6);
+    assert(cc.lb_idx(8) == 4);
+    assert(cc.lb_idx(9) == 4);
+    assert(cc.lb_idx(1500) == 7);
     assert(cc.d(0) == -1234567890123);
     assert(cc.d(2) == 0);
     assert(cc.d(5) == 10);

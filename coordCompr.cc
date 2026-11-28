@@ -25,6 +25,10 @@ using namespace std;
     Size
       int size()
 
+    Lower-bound index
+      int lb_idx(const T& x)
+          // returns the least i s.t. x <= cc.d(i); or size() + 1 if not exists.
+
   Usage
 
     vector<ll> vecA(N); cin >> vecA; // or whatever
@@ -83,6 +87,14 @@ struct CoordCompr {
     build();
     return (int)rev.size();
   }
+
+  int lb_idx(const T& x) const {
+    build();
+    auto it = lower_bound(rev.begin(), rev.end(), x, comp);
+    return (int)(it - rev.begin());
+  }
+
+
 };
 
 // @@ !! END ---- coordCompr.cc
