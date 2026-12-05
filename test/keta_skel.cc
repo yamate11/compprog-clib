@@ -404,92 +404,27 @@ void awc0200_m() { // https://atcoder.jp/contests/awc0200/tasks/awc0200_m
   using SS = array<S, 3>;
 
   auto solve = [&](const string& N, ll D) -> S {
-
-    auto exp_single = [&](const string& seq) -> tuple<state_tp, SS, bool> {
-      ll sz = ssize(seq);
-      ll f = 0;
-      REP(i, 0, sz) REP(j, i + 1, sz + 1) {
-        ll len = j - i;
-        string s = seq.substr(i, len);
-        ll p = 0;
-        while (p < len and s[p] == '0') p++;
-        if (p == len) {
-          // DLOGK(seq, s, i, j);
-          f++;
-        }
-        else {
-          if (FORALL(k, p, len - 1, abs(s[k] - s[k + 1]) <= D)) {
-            // DLOGK(seq, s, i, j);
-            f++;
-          }
-        }
-      }
-      ll g;
-      {
-        ll p = sz - 1;
-        while (p - 1 >= 0 and abs(seq[p - 1] - seq[p]) <= D) p--;
-        while (p - 1 >= 0 and seq[p - 1] == '0') p--;
-        g = sz - p;
-      }
-      ll h;
-      {
-        ll p = sz;
-        while (p - 1 >= 0 and seq[p - 1] == '0') p--;
-        h = sz - p;
-      }
-      return {{seq.back() - '0'}, {f, g, h}, true};
-    };
-
-    auto trans = [&]([[maybe_unused]] state_tp state, 
-                     [[maybe_unused]] bool az, 
-                     [[maybe_unused]] ll d) -> state_tp {
-      return {d};
-    };
-    auto val_update = [&](
-                          [[maybe_unused]] state_tp state,
-                          [[maybe_unused]] SS old_val, 
-                          [[maybe_unused]] S old_num, 
-                          [[maybe_unused]] bool az,
-                          [[maybe_unused]] ll d
-                          ) -> SS {
+    auto trans = [&](state_tp, bool, ll d) -> state_tp { return {d}; };
+    auto val_update = [&](state_tp state, SS old_val, S old_num, bool az, ll d) -> SS {
       auto [x] = state; 
       auto [old_f, old_g, old_h] = old_val;
-      Fp f, g;
-      if (az) {
-        f = 1;
-        g = 1;
-      }else {
-        if (abs(x - d) <= D) {
-          f = old_f + old_g + old_num;
-          g = old_g + old_num;
-        }else {
-          f = old_f + old_h + old_num;
-          g = old_h + old_num;
-        }
-      }
+      Fp g = az ? old_num : abs(x - d) <= D ? old_g + old_num : old_h + old_num;
+      Fp f = old_f + g;
       Fp h = d == 0 ? old_h + old_num : Fp(0);
       return {f, g, h};
     };
-    auto is_acc = [&]([[maybe_unused]] state_tp state) -> bool {
-      return true;
-    };
-    ketaDP<S, SS, dimsize, state_dynamic, decltype(trans), decltype(val_update), decltype(is_acc)>
-      kdp(base, dims, init_state, trans, val_update, is_acc);
-
-    // kdp.cmp_single(200, exp_single);
-
-    auto vals = kdp.run(N);
-    auto [f, g, h] = vals.val;
+    auto is_acc = [&](state_tp) -> bool { return true; };
+    auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
+    auto [f, g, h] = kdp.run(N).val;
     return f;
   };
-  // solve("101", 0);
 
-  cout << solve("20", 1) << " " << 34 << endl;
-  cout << solve("101", 0) << " " << 206 << endl;
-  cout << solve("3141592653589793238462643383279", 2) << " " << 584892474 << endl;
-  cout << solve("12345678901234567890123456789012345678901234567890123456789012345678901234567890", 4) << " " << 940477512 << endl;
-  cout << solve("1", 9) << " " << 1 << endl;
-
+  assert(solve("20", 1) == 34);
+  assert(solve("101", 0) == 206);
+  assert(solve("3141592653589793238462643383279", 2) == 584892474);
+  assert(solve("12345678901234567890123456789012345678901234567890123456789012345678901234567890", 4) == 940477512);
+  assert(solve("1", 9) == 1);
+  assert(solve("100000000700", 9) == 12355004); // "Fp == 0" bug
 }
 
 
@@ -527,8 +462,7 @@ void awc0200_m() { // https://atcoder.jp/contests/awc0200/tasks/awc0200_m
 
       @@@
     };
-    ketaDP<S, SS, dimsize, state_dynamic, decltype(trans), decltype(val_update), decltype(is_acc)>
-      kdp(base, dims, init_state, trans, val_update, is_acc);
+    auto kdp = make_ketaDP<S, SS, dimsize, state_tynamic>(base, dims, init_state, trans, val_update, is_acc);
     auto vals = kdp.run(N);
     return vals.num; // @@@ or vals.val or whatever
   };

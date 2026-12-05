@@ -1,39 +1,12 @@
 /*
-  keta DP
+  keta DP (digit DP)
+  http://yamate11.github.io/blog/posts/2026/12-05-ketadp-library/
+
 */
 
 //////////////////////////////////////////////////////////////////////
 // See help of libins command for dependency spec syntax.
 // @@ !! BEGIN(unordered_map) ---- keta.cc
-
-#if DEBUG
-int debugLevel = 1;
-
-template <class... Rest>
-void levDbgLog(int lev, Rest&&... rest) { if (debugLevel >= lev) dbgLog(forward<Rest>(rest)...); }
-
-template <class... Rest>
-void levDbgLogK(int lev, Rest&&... rest) { if (debugLevel >= lev) dbgLogK(forward<Rest>(rest)...); }
-
-template <class... Rest>
-void levDbgLogKL(int lev, Rest&&... rest) { if (debugLevel >= lev) dbgLogKL(forward<Rest>(rest)...); }
-
-#define SET_DEBUG_LEVEL(lev)  debugLevel = (lev)
-#define LLOG(lev, ...)        levDbgLog(lev, true, __VA_ARGS__)
-#define LLOGNNL(lev, ...)     levDbgLog(lev, false, __VA_ARGS__)
-#define LLOGK(lev, ...)       levDbgLogK(lev, #__VA_ARGS__, __VA_ARGS__)
-#define LLOGKL(lev, lab, ...) levDbgLogKL(lev, lab, #__VA_ARGS__, __VA_ARGS__)
-
-
-#else  // DEBUG
-
-#define SET_DEBUG_LEVEL(lev)
-#define LLOG(lev, ...)
-#define LLOGNNL(lev, ...)
-#define LLOGK(lev, ...)
-#define LLOGKL(lev, lab, ...)
-
-#endif // DEBUG
 
 template <typename T, size_t dimsize>
 array<T, dimsize>& operator+=(array<T, dimsize>& a1, const array<T, dimsize>& a2) {
@@ -48,6 +21,7 @@ struct ketaDP {
   struct vals_tp {
     S  num{};
     SS val{};
+    bool operator==(const vals_tp&) const = default;
     vals_tp& operator+=(const vals_tp& o) {
       num += o.num;
       val += o.val;
@@ -256,7 +230,7 @@ struct ketaDP {
     return ret;
   }
 
-  void cmp_single(ll upto, auto exp) const {
+  bool cmp_single(ll upto, auto exp) const {
     for (ll n = 1; n <= upto; n++) {
       string sn = to_string(n);
 
@@ -283,13 +257,19 @@ struct ketaDP {
         DLOGKL("Results:  ", r_st, r_val, r_acc);
         DLOG("Transitions: ");
         f(true);
-        return;
+        return false;
       }
     }
-    cerr << "The results are identical." << endl;
+    return true;
   }
 };
 
+template <typename S, typename SS, int dimsize, bool otfState>
+auto make_ketaDP(ll base, array<ll, dimsize> dims, array<ll, dimsize> init_state,
+                 auto trans, auto val_update, auto is_acc) {
+  return ketaDP<S, SS, dimsize, otfState, decltype(trans), decltype(val_update), decltype(is_acc)>
+    (base, dims, init_state, trans, val_update, is_acc);
+}
 
 namespace keta_util {
 

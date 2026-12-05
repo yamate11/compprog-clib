@@ -130,18 +130,47 @@ void dbgLogKL(Label&& label, const char* names_c, Args&&... args) {
   cerr << endl;
 }
 
+int debugLevel = 1;
+
+template <class... Rest>
+void levDbgLog(int lev, Rest&&... rest) { if (debugLevel >= lev) dbgLog(forward<Rest>(rest)...); }
+
+template <class... Rest>
+void levDbgLogK(int lev, Rest&&... rest) { if (debugLevel >= lev) dbgLogK(forward<Rest>(rest)...); }
+
+template <class... Rest>
+void levDbgLogKL(int lev, Rest&&... rest) { if (debugLevel >= lev) dbgLogKL(forward<Rest>(rest)...); }
+
+
+
 #if DEBUG
+
   #define DLOG(...)        dbgLog(true, __VA_ARGS__)
   #define DLOGNNL(...)     dbgLog(false, __VA_ARGS__)
   #define DCALL(func, ...) func(__VA_ARGS__)
   #define DLOGK(...)       dbgLogK(#__VA_ARGS__, __VA_ARGS__)
   #define DLOGKL(lab, ...) dbgLogKL(lab, #__VA_ARGS__, __VA_ARGS__)
+
+  #define SET_DEBUG_LEVEL(lev)  debugLevel = (lev)
+  #define LLOG(lev, ...)        levDbgLog(lev, true, __VA_ARGS__)
+  #define LLOGNNL(lev, ...)     levDbgLog(lev, false, __VA_ARGS__)
+  #define LLOGK(lev, ...)       levDbgLogK(lev, #__VA_ARGS__, __VA_ARGS__)
+  #define LLOGKL(lev, lab, ...) levDbgLogKL(lev, lab, #__VA_ARGS__, __VA_ARGS__)
+
 #else
+
   #define DLOG(...)
   #define DLOGNNL(...)
   #define DCALL(func, ...)
   #define DLOGK(...)
   #define DLOGKL(lab, ...)
+
+  #define SET_DEBUG_LEVEL(lev)
+  #define LLOG(lev, ...)
+  #define LLOGNNL(lev, ...)
+  #define LLOGK(lev, ...)
+  #define LLOGKL(lev, lab, ...)
+
 #endif
 
 #if DEBUG_LIB
