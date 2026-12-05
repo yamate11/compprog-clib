@@ -14,31 +14,29 @@ using pll = pair<ll, ll>;
 // @@ !! LIM(debug forall keta mod digit power)
 
 void tdpc_e() {  // https://atcoder.jp/contests/tdpc/tasks/tdpc_number
-  using Fp = FpA;
-  
-  auto solve = [&](ll D, const string& N) -> Fp {
-    constexpr int dimsize = 1;
-    using S = Fp;
-    using SS = Fp;
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
+  using Fp = FpA;
+
+  auto solve = [&](ll D, const string& N) {
+    int base = 10;
+    constexpr bool state_dynamic = false;
+    constexpr int dimsize = 1;
     using state_tp = array<ll, dimsize>;
-    auto trans = [&](state_tp state, bool az, ll d) -> state_tp {
+    state_tp dims{D};
+    state_tp init_state{0};
+    using S = Fp;
+    using SS = S;
+
+    auto trans = [&](state_tp state, bool, ll d) -> state_tp {
       auto [k] = state;
       return {(k + d) % D};
     };
-    auto val_update = [&](state_tp state, SS old_val, S old_num, bool az, ll d) -> SS {
-      // auto [k] = state;
-      return 0;
-    };
+    auto val_update = [&](state_tp, SS, S, bool, ll) -> SS { return 0; };
     auto is_acc = [&](state_tp state) -> bool {
       auto [k] = state;
       return k == 0;
     };
-#pragma GCC diagnostic pop
-    ketaDP<S, SS, dimsize, false, decltype(trans), decltype(val_update), decltype(is_acc)>
-      kdp(10, {D}, {0}, trans, val_update, is_acc);
+    auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
     auto vals = kdp.run(N);
     return vals.num;
   };
@@ -49,51 +47,45 @@ void tdpc_e() {  // https://atcoder.jp/contests/tdpc/tasks/tdpc_number
 
 void joi2012yo_f() {  // https://atcoder.jp/contests/joi2012yo/tasks/joi2012yo_f
   using Fp = FpG<10000, ll>;
+  const ll FIRST = 0;
+  const ll UP = 1;
+  const ll DOWN = 2;
 
   auto solve = [&](const string& A, const string& B, ll M) -> Fp {
+    int base = 10;
+    constexpr bool state_dynamic = false;
     constexpr int dimsize = 3;
-    using S = Fp;
-    using SS = Fp;
-
-    const ll FIRST = 0;
-    const ll UP = 1;
-    const ll DOWN = 2;
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
     using state_tp = array<ll, dimsize>;
+    state_tp dims{10, 3, M};
+    state_tp init_state{0, 0, 0};
+    using S = Fp;
+    using SS = S;
+
     auto trans = [&](state_tp state, bool az, ll d) -> state_tp {
       auto [k, tp, m] = state;
-
-      array<ll, 3> bot{10, 3, M};
+      auto bottom = dims;
       if (az) return {d, FIRST, d % M};
       else {
         ll new_m = (m * 10 + d) % M;
         if (tp == FIRST) {
           if (d > k) return {d, UP, new_m};
           else if (d < k) return {d, DOWN, new_m};
-          else return bot;
+          else return bottom;
         }else if (tp == UP) {
           if (d < k) return {d, DOWN, new_m};
-          else return bot;
+          else return bottom;
         }else if (tp == DOWN) {
           if (d > k) return {d, UP, new_m};
-          else return bot;
+          else return bottom;
         }else assert(0);
       }
     };
-    auto val_update = [&](state_tp state, SS old_val, S old_num, bool az, ll d) -> SS {
-      // auto [k, tp, m] = state;
-      return 0;
-    };
+    auto val_update = [&](state_tp, SS, S, bool, ll) -> SS { return 0; };
     auto is_acc = [&](state_tp state) -> bool {
       auto [k, tp, m] = state;
       return m == 0;
     };
-#pragma GCC diagnostic pop
-
-    ketaDP<S, SS, dimsize, false, decltype(trans), decltype(val_update), decltype(is_acc)>
-      kdp(10, {10, 3, M}, {0, FIRST, 0}, trans, val_update, is_acc);
+    auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
     Fp vB = kdp.run(B).num;
     Fp vA = kdp.run(keta_util::string_dec(A)).num;
     return vB - vA;
@@ -102,39 +94,6 @@ void joi2012yo_f() {  // https://atcoder.jp/contests/joi2012yo/tasks/joi2012yo_f
   assert(solve("100", "200", 5) == 13);
   assert(solve("6", "1234567", 3) == 246);
   
-#if 0
-  digit_util du(10);
-  auto naive = [&](ll x, ll M) -> ll {
-    auto check = [&](ll m) -> bool {
-      string s = du.to_string(m);
-      for (ll i = 0; i + 1 < ssize(s); i++) {
-        if (s[i] == s[i + 1]) return false;
-      }
-      for (ll i = 0; i + 2 < ssize(s); i ++) {
-        if (s[i] > s[i + 1] and s[i + 1] > s[i + 2]) return false;
-        if (s[i] < s[i + 1] and s[i + 1] < s[i + 2]) return false;
-      }
-      return true;
-    };
-    ll cnt = 0;
-    for (ll i = M; i <= x; i+= M) {
-      if (check(i)) cnt++;
-    }
-    return cnt % 10000;
-  };
-  
-  ll M = 2;
-  REP(x, 1, 1000) {
-    DLOGKL("---", x);
-    ll a = solve("1", du.to_string(x), M);
-    ll b = naive(x, M);
-    if (a != b) {
-      cerr << "mismatch " << x << " " << a << " " << b << endl;
-      return ;
-    }
-  }
-#endif
-
 }
 
 void abc235_f() {
