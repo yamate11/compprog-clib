@@ -9,7 +9,7 @@
         "interpolation" "fastTransform" "sortedIndex" "forall" 
         "mapget" "mypair" "digit" "topord" "input" "cycledetect" "rbst" "mo" "unordered_map" "rle" "random"
 	"power" "vicinity" "sqrtDecomp" "bellmanford" "wavelet" "SternBrocot" "smallVec" "cartesianTree"
-        "persSegTree" "disjSparseTbl" "doublyLinkedList" "swag" "LiChao" "keta"
+        "persSegTree" "disjSparseTbl" "doublyLinkedList" "swag" "LiChao" "keta" "twoPointer"
         "streamOut" "streamIn" "updMaxMin" "gcd" "intDiv" "perfMeas" "f:floorSum"
 	))
 
