@@ -6,7 +6,7 @@
 	"suffixArray" "board" "minCostFlow" "perm" "guessPoly" "ftwo"
 	"trie" "tree" "rollingHash" "fft" "doubling" "ipoint"
 	"interactive" "intervalMap" "polynomial" "convolution" "adjMatrix"
-        "interpolation" "fastTransform" "sortedIndex" "forall" 
+        "interpolation" "fastTransform" "sortedIndex" "forall" "flatUmap"
         "mapget" "mypair" "digit" "topord" "input" "cycledetect" "rbst" "mo" "unordered_map" "rle" "random"
 	"power" "vicinity" "sqrtDecomp" "bellmanford" "wavelet" "SternBrocot" "smallVec" "cartesianTree"
         "persSegTree" "disjSparseTbl" "doublyLinkedList" "swag" "LiChao" "keta" "twoPointer"
